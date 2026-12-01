@@ -14,6 +14,18 @@ test('emits an svg with the tier viewBox', () => {
   assert.match(svg, /<\/svg>$/);
 });
 
+test('defaults to the light theme', () => {
+  const svg = toSVG(board([]));
+  assert.match(svg, /data-theme="light"/);
+  assert.match(svg, /fill="#f7f3e9"/);
+});
+
+test('renders the dark theme when the board asks for it', () => {
+  const svg = toSVG({ tier: 'small', elements: [], theme: 'dark' });
+  assert.match(svg, /data-theme="dark"/);
+  assert.match(svg, /fill="#1b2723"/);
+});
+
 test('paints elements in array order', () => {
   const svg = toSVG(
     board([
@@ -105,7 +117,7 @@ test('arrows are drawn at the requested ends', () => {
       { id: 'e', type: 'line', a: 'a', b: 'b', arrow: 'b' }
     ])
   );
-  assert.equal((one.match(/fill="#8fb3a3"/g) ?? []).length, 1);
+  assert.equal((one.match(/fill="#4c7264"/g) ?? []).length, 1);
 
   const both = toSVG(
     board([
@@ -114,7 +126,7 @@ test('arrows are drawn at the requested ends', () => {
       { id: 'e', type: 'line', a: 'a', b: 'b', arrow: 'both' }
     ])
   );
-  assert.equal((both.match(/fill="#8fb3a3"/g) ?? []).length, 2);
+  assert.equal((both.match(/fill="#4c7264"/g) ?? []).length, 2);
 });
 
 test('arrowheads fit short lines', () => {

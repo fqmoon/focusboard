@@ -1,19 +1,46 @@
 import {
   CELL,
   COLUMNS_PER_CELL,
+  DEFAULT_THEME,
   pageOf,
   placeLine,
   visibleTextLines,
   type Board,
   type Element,
   type Line,
-  type Rect
+  type Rect,
+  type Theme
 } from '@focusboard/core';
 
-const BOARD_BG = '#1b2723';
-const RECT_FILL = 'rgba(255,255,255,0.055)';
-const INK = '#e9e4d6';
-const LINE_INK = '#8fb3a3';
+/**
+ * Two fixed palettes. They are the whole style system on purpose: a board can
+ * ask for paper or a dark screen, nothing in between.
+ */
+export interface Palette {
+  background: string;
+  rectFill: string;
+  ink: string;
+  lineInk: string;
+}
+
+export const PALETTES: Record<Theme, Palette> = {
+  light: {
+    background: '#f7f3e9',
+    rectFill: 'rgba(0,0,0,0.04)',
+    ink: '#232e29',
+    lineInk: '#4c7264'
+  },
+  dark: {
+    background: '#1b2723',
+    rectFill: 'rgba(255,255,255,0.055)',
+    ink: '#e9e4d6',
+    lineInk: '#8fb3a3'
+  }
+};
+
+export function paletteOf(theme: Theme | undefined = DEFAULT_THEME): Palette {
+  return PALETTES[theme];
+}
 
 const INSET = 2;
 /** Corner radius in cells: scales with the board, unlike the stroke. */
@@ -118,7 +145,7 @@ function arrowPath(tip: Point, toward: Point): string {
   );
 }
 
-function renderRect(rect: Rect): string {
+function renderRect(rect: Rect, palette: Palette): string {
   const border = rect.border ?? 'solid';
   const box = visualRect(rect);
   const parts: string[] = [];
@@ -127,7 +154,7 @@ function renderRect(rect: Rect): string {
     const dash = border === 'dashed' ? ' stroke-dasharray="12 8"' : '';
     parts.push(
       `<rect data-id="${esc(rect.id)}" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" ` +
-        `rx="${RADIUS}" fill="${RECT_FILL}" stroke="${LINE_INK}" stroke-width="${STROKE}"` +
+        `rx="${RADIUS}" fill="${palette.rectFill}" stroke="${palette.lineInk}" stroke-width="${STROKE}"` +
         ` vector-effect="non-scaling-stroke"${dash}/>`
     );
   }
@@ -146,7 +173,7 @@ function renderRect(rect: Rect): string {
         const size = cell * ratio;
         parts.push(
           `<text x="${cx}" y="${cy}" font-family="${FONT}" font-size="${size}" ` +
-            `fill="${INK}" text-anchor="middle" dominant-baseline="central">${esc(
+            `fill="${palette.ink}" text-anchor="middle" dominant-baseline="central">${esc(
               glyph.ch
             )}</text>`
         );
@@ -157,7 +184,7 @@ function renderRect(rect: Rect): string {
   return parts.join('');
 }
 
-function renderLine(line: Line, byId: Map<string, Rect>): string {
+function renderLine(line: Line, byId: Map<string, Rect>, palette: Palette): string {
   const a = byId.get(line.a);
   const b = byId.get(line.b);
   if (!a || !b) return '';
@@ -175,17 +202,17 @@ function renderLine(line: Line, byId: Map<string, Rect>): string {
   const arrow = line.arrow ?? 'none';
 
   const parts: string[] = [
-    `<path data-id="${esc(line.id)}" d="M${start.x},${start.y} L${end.x},${end.y}" fill="none" stroke="${LINE_INK}" ` +
+    `<path data-id="${esc(line.id)}" d="M${start.x},${start.y} L${end.x},${end.y}" fill="none" stroke="${palette.lineInk}" ` +
       `stroke-width="${STROKE}" vector-effect="non-scaling-stroke" stroke-linecap="round"${dash}/>`
   ];
 
   if (arrow === 'b' || arrow === 'both') {
     const path = arrowPath(end, start);
-    if (path) parts.push(`<path d="${path}" fill="${LINE_INK}"/>`);
+    if (path) parts.push(`<path d="${path}" fill="${palette.lineInk}"/>`);
   }
   if (arrow === 'a' || arrow === 'both') {
     const path = arrowPath(start, end);
-    if (path) parts.push(`<path d="${path}" fill="${LINE_INK}"/>`);
+    if (path) parts.push(`<path d="${path}" fill="${palette.lineInk}"/>`);
   }
 
   return parts.join('');
@@ -197,6 +224,8 @@ function renderLine(line: Line, byId: Map<string, Rect>): string {
  */
 export function toSVG(board: Board): string {
   const page = pageOf(board.tier);
+  const theme = board.theme ?? DEFAULT_THEME;
+  const palette = paletteOf(theme);
   const rects = new Map<string, Rect>();
   for (const element of board.elements) {
     if (element.type === 'rect') rects.set(element.id, element);
@@ -204,14 +233,16 @@ export function toSVG(board: Board): string {
 
   const body = board.elements
     .map((element: Element) =>
-      element.type === 'rect' ? renderRect(element) : renderLine(element, rects)
+      element.type === 'rect'
+        ? renderRect(element, palette)
+        : renderLine(element, rects, palette)
     )
     .join('');
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" ` +
-    `width="${page.width}" height="${page.height}" data-tier="${board.tier}">` +
-    `<rect width="100%" height="100%" fill="${BOARD_BG}"/>` +
+    `width="${page.width}" height="${page.height}" data-tier="${board.tier}" data-theme="${theme}">` +
+    `<rect width="100%" height="100%" fill="${palette.background}"/>` +
     body +
     `</svg>`
   );

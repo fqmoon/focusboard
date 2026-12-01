@@ -15,6 +15,11 @@ test('accepts a valid board', () => {
   assert.equal(result.ok, true);
 });
 
+test('accepts a theme and rejects an unknown one', () => {
+  assert.equal(validateBoard({ tier: 'small', theme: 'dark', elements: [] }).ok, true);
+  assert.equal(validateBoard({ tier: 'small', theme: 'sepia', elements: [] }).ok, false);
+});
+
 test('rejects a missing required field', () => {
   const result = validateBoard({
     tier: 'small',

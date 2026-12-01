@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 
 import { lint, type Board } from '@focusboard/core';
 import type { Issue } from '@focusboard/core';
-import { toSVG } from '@focusboard/svg-render';
+import { paletteOf, toSVG } from '@focusboard/svg-render';
 
 export interface SubmitResult {
   errors: Issue[];
@@ -13,11 +13,11 @@ export interface SubmitResult {
   wrote: string[];
 }
 
-const page = (svg: string): string => `<!doctype html>
+const page = (svg: string, background: string): string => `<!doctype html>
 <meta charset="utf-8">
 <title>focusboard</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #101715; }
+  html, body { margin: 0; height: 100%; background: ${background}; }
   body { display: grid; place-items: center; }
   svg { max-width: 100vw; max-height: 100vh; height: auto; }
 </style>
@@ -39,7 +39,8 @@ export async function runSubmit(
     return { errors, warnings, info, rendered: false, wrote: [] };
   }
 
-  const svg = toSVG(input as Board);
+  const board = input as Board;
+  const svg = toSVG(board);
   const dir = resolve(out);
   await mkdir(dir, { recursive: true });
 
@@ -49,7 +50,7 @@ export async function runSubmit(
 
   if (withPage) {
     const htmlPath = join(dir, 'index.html');
-    await writeFile(htmlPath, page(svg));
+    await writeFile(htmlPath, page(svg, paletteOf(board.theme).background));
     wrote.push(htmlPath);
   }
 

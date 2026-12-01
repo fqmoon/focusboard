@@ -5,15 +5,15 @@
 core 和 svg-render 已经落成：
 
 - **core**：唯一的 board schema（Ajv 校验）、几何查询、lint（errors / warnings / info）、文字列宽（一格两列）与档位。
-- **svg-render**：`toSVG(board)`，纯字符串，不碰 DOM。
-- **测试**：core 覆盖校验、查询、lint、测量、文字列宽；svg-render 覆盖输出结构、顺序、文字、线。共 47 个。
+- **svg-render**：`toSVG(board)`，纯字符串，不碰 DOM；两套固定主题（亮色默认、暗色可选）。
+- **测试**：core 覆盖校验、查询、lint、测量、文字列宽；svg-render 覆盖输出结构、顺序、文字、线、主题；共 75 个（core 47 / svg 15 / cli 13）。
 - **示例**：`examples/host` 能把 `board.json` 写成 SVG 和一份静态页面；提交一次就回执一次 lint（stdout 是 JSON）。
 - **自检**：`measure()` 与 `focusboard check` 报每个框的列宽、折行、行溢出、汉字偏半格；`lint` 报形状与几何。
 - **产物**：`npm run build:skill` 输出 `dist/focusboard-skill/`（`README.md` + `SKILL.md` + 单文件 `focusboard.mjs` + 模板 + `LICENSE`）并打成 `dist/focusboard-skill-<版本>.tar.gz`，随 Release 发布 —— 使用者拿到的是一个 skill，不是一个仓库。
 
 0.1.0 已打 tag（`v0.1.0`）。工具契约已落地：提交整块板 → 返回 `{ errors, warnings, rendered }`，传输仍由宿主决定。之后增量报告了 `info`（现在只有 `flat_board`：整页没有一层嵌套），它不拦提交、不影响退出码 —— 元素平铺是数据结构的约束，不该顺手把图也画平。
 
-还没有：套索、样式、跨板组合。CLI 已落地（`@focusboard/cli`），但**不发布**，只在本仓库内可用。
+还没有：套索、自定义样式、跨板组合。主题只有两套固定模板（亮色默认，`theme` 可选 `dark`）。CLI 已落地（`@focusboard/cli`），但**不发布**，只在本仓库内可用。
 
 ## 0.1.0 —— agent 能完整调用并渲染
 
@@ -88,6 +88,8 @@ core 已经拆出；工具契约与宿主不在 SDK 内。
 ## 0.4.0 —— 可自定义渲染样式
 
 **目标**：让调用方整板替换渲染主题，元素只用语义名引用样式。
+
+现在已有两套固定调色板（`light` 默认 / `dark`），那是 `board.theme` 的枚举值，不是可自定义样式；0.4 说的是调用方能整板替换主题。
 
 只记方向，不急细化。词表、theme 结构、是否影响折行等，等 0.3.0 稳定后再设计。
 当前阶段不实现、不预留接口，也不让样式影响几何和契约。

@@ -131,7 +131,17 @@ test('submit --page also writes an openable page', async () => {
   const { code } = await call(['submit', file, '--out', out, '--page']);
   assert.equal(code, 0);
   assert.deepEqual((await readdir(out)).sort(), ['board.svg', 'index.html']);
-  assert.match(await readFile(join(out, 'index.html'), 'utf8'), /<!doctype html>/);
+  const html = await readFile(join(out, 'index.html'), 'utf8');
+  assert.match(html, /<!doctype html>/);
+  assert.match(html, /background: #f7f3e9/);
+});
+
+test('submit --page uses the dark background when the board asks for it', async () => {
+  const { dir, file } = await tempBoard({ ...board, theme: 'dark' });
+  const out = join(dir, 'out');
+  const { code } = await call(['submit', file, '--out', out, '--page']);
+  assert.equal(code, 0);
+  assert.match(await readFile(join(out, 'index.html'), 'utf8'), /background: #1b2723/);
 });
 
 test('submit refuses to write when lint has errors', async () => {

@@ -5,6 +5,10 @@ import { TIER_NAMES } from './tier.js';
 export const RECT_BORDERS = ['solid', 'dashed', 'none'] as const;
 export const LINE_STYLES = ['solid', 'dashed'] as const;
 export const LINE_ARROWS = ['none', 'a', 'b', 'both'] as const;
+export const THEMES = ['light', 'dark'] as const;
+
+/** Light is the default: a board is paper, not a dark screen. */
+export const DEFAULT_THEME: (typeof THEMES)[number] = 'light';
 
 /**
  * The only schema. Ajv validates against it and the public types are derived
@@ -18,6 +22,7 @@ export const boardSchema = {
   additionalProperties: false,
   properties: {
     tier: { type: 'string', enum: TIER_NAMES },
+    theme: { type: 'string', enum: THEMES },
     elements: {
       type: 'array',
       items: {
@@ -65,3 +70,4 @@ export type Line = Extract<Element, { type: 'line' }>;
 export type Border = NonNullable<Rect['border']>;
 export type LineStyle = NonNullable<Line['style']>;
 export type Arrow = NonNullable<Line['arrow']>;
+export type Theme = NonNullable<Board['theme']>;

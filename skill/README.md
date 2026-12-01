@@ -20,7 +20,7 @@ cp board.example.json board.json                        # 1. 写板：{ tier, el
 ./focusboard.mjs submit board.json --out out --page      # 3. 交付 out/board.svg
 ```
 
-打开 `out/index.html` 就能看到板。
+打开 `out/index.html` 就能看到板。板面默认亮色；在 `board.json` 里写 `"theme": "dark"` 换暗色。只有这两套主题，没有自定义样式。
 
 ## 命令
 

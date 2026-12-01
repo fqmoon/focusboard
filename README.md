@@ -48,7 +48,7 @@ cp board.example.json board.json                        # 1. 写板
 ```bash
 git clone https://github.com/fqmoon/focusboard && cd focusboard
 npm install
-npm test             # 编译并跑 core / svg-render / cli 的测试（71 个）
+npm test             # 编译并跑 core / svg-render / cli 的测试（75 个）
 npm run example      # 用 examples/host/board.json 出一张板 → examples/host/out/
 npm run overview     # 重画 README 里那张自述图 → docs/overview/board.svg
 npm run build:skill  # 打包产物 → dist/focusboard-skill-<版本>.tar.gz
@@ -99,7 +99,7 @@ $ focusboard submit board.json --out out
 import { lint } from '@focusboard/core';
 import { toSVG } from '@focusboard/svg-render';
 
-const board = { tier: 'medium', elements: [/* ... */] };
+const board = { tier: 'medium', elements: [/* ... */] }; // 可选 theme: 'light' | 'dark'，默认 light
 
 const { errors, warnings } = lint(board);
 if (errors.length === 0) element.innerHTML = toSVG(board);
@@ -111,6 +111,7 @@ if (errors.length === 0) element.innerHTML = toSVG(board);
 
 - **lint 只查八件事**：重复 id、悬空线、越界、框与框部分重叠、线穿过某个框、文字溢出、文字过多（有边框的框写到三行就报 `text_dense`）、整页没有一层嵌套（`flat_board`）。前七件是 errors / warnings，`flat_board` 是 **info**：元素是平铺的，但图不该是平铺的 —— 只有一层通常说明信息不足或没做分组。**不查线与线交叉**，也不查「间距难不难看」—— 图和你想的不一样，是常态，`submit` 之后看一眼。
 - **没有自动布局、没有父子层级、没有无限画布。** 位置由生成方给，好不好看由人判断。框可以包住框，但那是几何：严格包含不报 `partial_overlap`；线的某一端在容器里，进出它也不算穿过（与两端都无关的容器照报）。没有 `parent`，数组顺序就是 z 序，容器要写在子框前面。
+- **只有两套主题。** 板面默认亮色（纸），`"theme": "dark"` 切到暗色；没有自定义颜色、字号或间距。
 - **不做**：npm 发布、常驻服务、watch、HTTP 端点、增量更新。
 - 版本 `0.2.3`，路线见 [`docs/roadmap.md`](docs/roadmap.md)。
 
