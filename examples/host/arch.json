@@ -12,88 +12,31 @@
       "textScale": 2,
       "border": "none"
     },
-    {
-      "id": "board",
-      "type": "rect",
-      "x": 1,
-      "y": 3,
-      "w": 14,
-      "h": 3,
-      "text": "① board.json"
-    },
-    {
-      "id": "out",
-      "type": "rect",
-      "x": 33,
-      "y": 3,
-      "w": 14,
-      "h": 3,
-      "text": "⑤ out/"
-    },
-    {
-      "id": "core",
-      "type": "rect",
-      "x": 17,
-      "y": 13,
-      "w": 14,
-      "h": 3,
-      "text": "④ core"
-    },
-    {
-      "id": "svg",
-      "type": "rect",
-      "x": 17,
-      "y": 8,
-      "w": 14,
-      "h": 3,
-      "text": "③ svg-render"
-    },
-    {
-      "id": "cli",
-      "type": "rect",
-      "x": 17,
-      "y": 3,
-      "w": 14,
-      "h": 3,
-      "text": "② cli"
-    },
+
+    { "id": "in", "type": "rect", "x": 1, "y": 3, "w": 22, "h": 7, "text": "输入", "border": "dashed" },
+    { "id": "pure", "type": "rect", "x": 1, "y": 12, "w": 22, "h": 10, "text": "零 IO", "border": "dashed" },
+    { "id": "disk", "type": "rect", "x": 25, "y": 3, "w": 21, "h": 12, "text": "碰盘", "border": "dashed" },
+
+    { "id": "board", "type": "rect", "x": 3, "y": 6, "w": 18, "h": 2, "text": "① board.json" },
+    { "id": "cli", "type": "rect", "x": 27, "y": 6, "w": 17, "h": 2, "text": "② cli" },
+    { "id": "out", "type": "rect", "x": 27, "y": 11, "w": 17, "h": 2, "text": "⑤ out/" },
+    { "id": "svg", "type": "rect", "x": 3, "y": 15, "w": 18, "h": 2, "text": "③ svg-render" },
+    { "id": "core", "type": "rect", "x": 3, "y": 19, "w": 18, "h": 2, "text": "④ core" },
+
     {
       "id": "legend",
       "type": "rect",
       "x": 1,
-      "y": 18,
+      "y": 23,
       "w": 46,
-      "h": 11,
+      "h": 7,
       "border": "none",
-      "text": "① board.json  整块板就是一个文件，唯一输入\n② cli 唯一碰磁盘的包，有错就一个字节不写\n③ svg-render  元素和档位变字符串，不碰页面\n④ core  校验、查几何、量列宽，全是纯函数，零 IO\n⑤ out/  板图和页面两个产物\n⑥ 契约  默认输出整块结果，人读用选项，退出码表达成败\n\n依赖单向：命令层先到渲染器，再到规则库；命令层也直接在规则库上。\n规则只查形状：连线两端对不对、文字放不放得下；线和线的交叉得看图。"
+      "text": "① board.json  整块板就是一个文件，唯一输入\n② cli 唯一碰磁盘的包，有错就一个字节不写\n③ svg-render  元素和档位变字符串，不碰页面\n④ core  校验、查几何、量列宽，全是纯函数，零 IO\n⑤ out/  板图和页面两个产物\n依赖单向：命令层先到渲染器，再到规则库\n容器只圈范围：零 IO 是事实，不是口号 —— 这两个包里没有 fs"
     },
-    {
-      "id": "e1",
-      "type": "line",
-      "a": "board",
-      "b": "cli",
-      "arrow": "b"
-    },
-    {
-      "id": "e2",
-      "type": "line",
-      "a": "cli",
-      "b": "out",
-      "arrow": "b"
-    },
-    {
-      "id": "e3",
-      "type": "line",
-      "a": "cli",
-      "b": "svg",
-      "arrow": "b"
-    },
-    {
-      "id": "e4",
-      "type": "line",
-      "a": "svg",
-      "b": "core",
-      "arrow": "b"
-    }
+
+    { "id": "e1", "type": "line", "a": "board", "b": "cli", "arrow": "b" },
+    { "id": "e2", "type": "line", "a": "cli", "b": "svg", "arrow": "b" },
+    { "id": "e3", "type": "line", "a": "svg", "b": "core", "arrow": "b" },
+    { "id": "e4", "type": "line", "a": "cli", "b": "out", "arrow": "b" }
   ]
 }
