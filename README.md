@@ -113,7 +113,7 @@ if (errors.length === 0) element.innerHTML = toSVG(board);
 - **没有自动布局、没有父子层级、没有无限画布。** 位置由生成方给，好不好看由人判断。框可以包住框，但那是几何：严格包含不报 `partial_overlap`；线的某一端在容器里，进出它也不算穿过（与两端都无关的容器照报）。没有 `parent`，数组顺序就是 z 序，容器要写在子框前面。
 - **只有两套主题。** 板面默认亮色（纸），`"theme": "dark"` 切到暗色；没有自定义颜色、字号或间距。
 - **不做**：npm 发布、常驻服务、watch、HTTP 端点、增量更新。
-- 版本 `0.2.3`，路线见 [`docs/roadmap.md`](docs/roadmap.md)。
+- 版本 `0.2.4`，路线见 [`docs/roadmap.md`](docs/roadmap.md)。
 
 ## 文档
 
