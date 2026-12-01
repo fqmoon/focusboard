@@ -1,5 +1,5 @@
 {
-  "tier": "medium",
+  "tier": "large",
   "elements": [
     {
       "id": "title",
@@ -8,30 +8,37 @@
       "y": 0,
       "w": 34,
       "h": 2,
-      "text": "focusboard：一块板，两个形状",
+      "text": "focusboard：一块板，三层结构",
       "textScale": 2,
       "border": "none"
     },
-    { "id": "human", "type": "rect", "x": 2, "y": 3, "w": 9, "h": 3, "text": "① 人" },
-    { "id": "agent", "type": "rect", "x": 13, "y": 3, "w": 11, "h": 3, "text": "② agent" },
-    { "id": "board", "type": "rect", "x": 26, "y": 3, "w": 8, "h": 3, "text": "③ board" },
-    { "id": "cli", "type": "rect", "x": 26, "y": 8, "w": 8, "h": 3, "text": "④ cli" },
-    { "id": "svg", "type": "rect", "x": 13, "y": 8, "w": 11, "h": 3, "text": "⑤ svg" },
-    { "id": "browser", "type": "rect", "x": 2, "y": 8, "w": 9, "h": 3, "text": "⑥ 浏览器" },
+
+    { "id": "talk", "type": "rect", "x": 1, "y": 3, "w": 22, "h": 8, "text": "讨论", "border": "dashed" },
+    { "id": "made", "type": "rect", "x": 25, "y": 3, "w": 22, "h": 15, "text": "产物", "border": "dashed" },
+    { "id": "page", "type": "rect", "x": 1, "y": 13, "w": 22, "h": 7, "text": "页面", "border": "dashed" },
+
+    { "id": "human", "type": "rect", "x": 3, "y": 6, "w": 9, "h": 2, "text": "① 人" },
+    { "id": "agent", "type": "rect", "x": 14, "y": 6, "w": 7, "h": 2, "text": "② agent" },
+    { "id": "board", "type": "rect", "x": 27, "y": 6, "w": 16, "h": 2, "text": "③ board.json" },
+    { "id": "check", "type": "rect", "x": 27, "y": 10, "w": 16, "h": 2, "text": "④ check" },
+    { "id": "svg", "type": "rect", "x": 27, "y": 14, "w": 16, "h": 2, "text": "⑤ svg" },
+    { "id": "browser", "type": "rect", "x": 3, "y": 16, "w": 12, "h": 2, "text": "⑥ 浏览器" },
+
     {
       "id": "legend",
       "type": "rect",
-      "x": 2,
-      "y": 13,
-      "w": 33,
-      "h": 10,
+      "x": 1,
+      "y": 21,
+      "w": 46,
+      "h": 9,
       "border": "none",
-      "text": "① 人  只看图，只说「不要哪个」「没看懂哪处」\n② agent 按说明改框，只改要改的，全量重画\n③ board 一个纯数据文件，几何是唯一真相\n④ cli 先查 lint 再写盘，不过就一个字节不写\n⑤ svg 自包含一个文件，可回放\n⑥ 浏览器  宿主页面把图嵌进 DOM\n\n坐标落格，只有矩形和线；位置就是语义，没有自动布局。\n改 docs/overview/board.json 再跑 npm run overview"
+      "text": "① 人  只说两条：不要哪个、没看懂哪处\n② agent 按 SKILL.md 重写整块板，每轮全量\n③ board.json  纯数据：档位、坐标、形状\n④ check 先验形状、再量列宽，有错就不落盘\n⑤ svg 一个自包含文件，坐标就是语义\n⑥ 浏览器  宿主页面把图嵌进 DOM\n组是几何：容器只圈范围，不是父子；线进出自己的组不算穿过"
     },
+
     { "id": "e1", "type": "line", "a": "human", "b": "agent", "arrow": "b" },
     { "id": "e2", "type": "line", "a": "agent", "b": "board", "arrow": "b" },
-    { "id": "e3", "type": "line", "a": "board", "b": "cli", "arrow": "b" },
-    { "id": "e4", "type": "line", "a": "cli", "b": "svg", "arrow": "b" },
+    { "id": "e3", "type": "line", "a": "board", "b": "check", "arrow": "b" },
+    { "id": "e4", "type": "line", "a": "check", "b": "svg", "arrow": "b" },
     { "id": "e5", "type": "line", "a": "svg", "b": "browser", "arrow": "b" },
     { "id": "e6", "type": "line", "a": "browser", "b": "human", "arrow": "b", "style": "dashed" }
   ]

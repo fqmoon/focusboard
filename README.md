@@ -4,9 +4,9 @@
 
 和 agent 讨论方案时，让它把话画出来：一块板上只有扁平的矩形和线，agent 持续维护，人只负责看和说。
 
-![focusboard：一块板，两个形状](docs/overview/board.svg)
+![focusboard：一块板，三层结构](docs/overview/board.svg)
 
-> 这张图是 focusboard 自己画的：源是 [`docs/overview/board.json`](docs/overview/board.json)，`npm run overview` 重新生成。它没有排版引擎，每一格、每一条线都在 JSON 里写明。
+> 这张图是 focusboard 自己画的：源是 [`docs/overview/board.json`](docs/overview/board.json)，`npm run overview` 重新生成。它没有排版引擎，每一格、每一条线都在 JSON 里写明。三块虚线是三个容器 —— 元素是平铺的一维数组，但图不必平铺；整页只有一层时，`lint` 会报 `flat_board`（info）。
 
 ## 它解决什么
 
@@ -48,7 +48,7 @@ cp board.example.json board.json                        # 1. 写板
 ```bash
 git clone https://github.com/fqmoon/focusboard && cd focusboard
 npm install
-npm test             # 编译并跑 core / svg-render / cli 的测试（65 个）
+npm test             # 编译并跑 core / svg-render / cli 的测试（71 个）
 npm run example      # 用 examples/host/board.json 出一张板 → examples/host/out/
 npm run overview     # 重画 README 里那张自述图 → docs/overview/board.svg
 npm run build:skill  # 打包产物 → dist/focusboard-skill-<版本>.tar.gz
