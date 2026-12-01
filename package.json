@@ -1,6 +1,6 @@
 {
   "name": "focusboard",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "build": "npm run build -w @focusboard/core && npm run build -w @focusboard/svg-render && npm run build -w @focusboard/cli",
-    "test": "npm run build && npm run test:core && npm run test:svg && npm run test:cli",
+    "test": "npm run build && npm run check:skill && npm run test:core && npm run test:svg && npm run test:cli",
     "test:core": "node --test packages/core/dist/test/*.test.js",
     "test:svg": "node --test packages/svg-render/dist/test/*.test.js",
     "test:cli": "node --test packages/cli/dist/test/*.test.js",
@@ -16,6 +16,7 @@
     "check": "npm run build && node packages/cli/dist/src/bin.js check examples/host/board.json --text",
     "example": "npm run build && node packages/cli/dist/src/bin.js submit examples/host/board.json --out examples/host/out --page",
     "build:skill": "node scripts/build-skill.mjs",
+    "check:skill": "node scripts/build-skill.mjs --check",
     "overview": "npm run build && node packages/cli/dist/src/bin.js submit docs/overview/board.json --out docs/overview --text"
   },
   "dependencies": {

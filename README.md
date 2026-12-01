@@ -33,7 +33,11 @@ focusboard-skill/
   LICENSE              # MIT
 ```
 
-它自包含：不依赖 `node_modules`、不依赖本仓库、不需要联网。
+它自包含：不依赖 `node_modules`、不依赖本仓库、不需要联网。也可以直接从仓库装（`skill/` 里已经入库了生成好的 `focusboard.mjs`）：
+
+```bash
+npx skills add fqmoon/focusboard -g -s focusboard
+```
 
 ```bash
 cp board.example.json board.json                        # 1. 写板
@@ -51,7 +55,7 @@ npm install
 npm test             # 编译并跑 core / svg-render / cli 的测试（75 个）
 npm run example      # 用 examples/host/board.json 出一张板 → examples/host/out/
 npm run overview     # 重画 README 里那张自述图 → docs/overview/board.svg
-npm run build:skill  # 打包产物 → dist/focusboard-skill-<版本>.tar.gz
+npm run build:skill  # 生成 skill/focusboard.mjs，再打包 → dist/focusboard-skill-<版本>.tar.gz
 ```
 
 打开 `examples/host/out/index.html` 能看到示例板（`board.json` 是运行流程图，`arch.json` 是架构图）。
@@ -62,7 +66,7 @@ npm run build:skill  # 打包产物 → dist/focusboard-skill-<版本>.tar.gz
 packages/core/        规则库：schema、校验、几何查询、lint、字格与档位。纯计算，不碰 DOM。
 packages/svg-render/  渲染器：toSVG(board) → 字符串。依赖 core，不碰 DOM。
 packages/cli/         focusboard check / submit。argv、fs、退出码只在这里。
-skill/                产物的源：SKILL.md、human README、示例板。
+skill/                产物的源：SKILL.md、human README、示例板，以及入库的 focusboard.mjs（由 build:skill 生成、check:skill 校验）。
 scripts/build-skill.mjs  打包：单文件 bundle + 说明 + 许可 → tarball。
 docs/                 设计记录：产品、路线、技术。
 ```
@@ -113,7 +117,7 @@ if (errors.length === 0) element.innerHTML = toSVG(board);
 - **没有自动布局、没有父子层级、没有无限画布。** 位置由生成方给，好不好看由人判断。框可以包住框，但那是几何：严格包含不报 `partial_overlap`；线的某一端在容器里，进出它也不算穿过（与两端都无关的容器照报）。没有 `parent`，数组顺序就是 z 序，容器要写在子框前面。
 - **只有两套主题。** 板面默认亮色（纸），`"theme": "dark"` 切到暗色；没有自定义颜色、字号或间距。
 - **不做**：npm 发布、常驻服务、watch、HTTP 端点、增量更新。
-- 版本 `0.2.4`，路线见 [`docs/roadmap.md`](docs/roadmap.md)。
+- 版本 `0.2.5`，路线见 [`docs/roadmap.md`](docs/roadmap.md)。
 
 ## 文档
 
