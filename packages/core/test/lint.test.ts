@@ -194,6 +194,38 @@ test('a line inside an enclosing rect is not a crossing', () => {
   assert.equal(result.warnings.filter(warning => warning.code === 'line_crosses_rect').length, 0);
 });
 
+test('a line leaving its own container is not a crossing', () => {
+  const result = lint({
+    tier: 'large',
+    elements: [
+      rect('left', 1, 1, 6, 8, { border: 'dashed' }),
+      rect('a', 3, 3, 2, 2),
+      rect('right', 10, 1, 6, 8, { border: 'dashed' }),
+      rect('b', 12, 3, 2, 2),
+      { id: 'e', type: 'line', a: 'a', b: 'b' }
+    ]
+  });
+  assert.equal(result.warnings.filter(warning => warning.code === 'line_crosses_rect').length, 0);
+});
+
+test('a line through a container it does not belong to is still a crossing', () => {
+  const result = lint({
+    tier: 'large',
+    elements: [
+      rect('a', 1, 1, 3, 3),
+      rect('frame', 6, 0, 8, 10, { border: 'dashed' }),
+      rect('inside', 7, 4, 2, 2),
+      rect('b', 16, 1, 3, 3),
+      { id: 'e', type: 'line', a: 'a', b: 'b' }
+    ]
+  });
+  const crossing = result.warnings.filter(warning => warning.code === 'line_crosses_rect');
+  assert.deepEqual(
+    crossing.map(warning => warning.ids[1]),
+    ['frame']
+  );
+});
+
 test('the two rects a line connects are never reported', () => {
   const result = lint({
     tier: 'small',

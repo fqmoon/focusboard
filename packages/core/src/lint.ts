@@ -112,6 +112,11 @@ export function lint(input: unknown): LintResult {
     for (const rect of rects) {
       if (rect.id === from.id || rect.id === to.id) continue;
       const region = rectOf(rect);
+      // A group and its members are one unit: a line that starts or ends inside
+      // a container belongs to it, so leaving or entering it is not cutting
+      // through. Otherwise nesting would cost a warning per boundary crossing
+      // and nobody could draw a grouped flow.
+      if (contains(region, rectOf(from)) || contains(region, rectOf(to))) continue;
       // A line living entirely inside a box is a normal enclosing box, not a
       // line cutting through something.
       if (inside(start, region) && inside(end, region)) continue;
