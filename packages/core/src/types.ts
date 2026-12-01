@@ -13,7 +13,8 @@ export type IssueCode =
   | 'line_crosses_rect'
   | 'text_overflow'
   | 'text_dense'
-  | 'text_scale_misaligned';
+  | 'text_scale_misaligned'
+  | 'flat_board';
 
 export interface Issue {
   code: IssueCode;
@@ -25,4 +26,6 @@ export interface Issue {
 export interface LintResult {
   errors: Issue[];
   warnings: Issue[];
+  /** Nudges about the picture, not faults. Neither blocks rendering nor bumps the exit code. */
+  info: Issue[];
 }

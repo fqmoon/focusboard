@@ -84,6 +84,7 @@ export async function run(io: Io): Promise<number> {
         io.stdout(`不渲染：${result.errors.map(error => error.message).join('; ')}`);
       }
       for (const warning of result.warnings) io.stderr(`warning ${warning.code}: ${warning.message}`);
+      for (const note of result.info) io.stderr(`info ${note.code}: ${note.message}`);
     } else {
       io.stdout(JSON.stringify(result, null, 2));
     }

@@ -8,9 +8,12 @@ export function checkText(result: CheckResult, source: string): string {
   if (report) {
     lines.push(`${source}  ${report.rects.length} rects  ${report.lineCount} lines`);
   }
-  lines.push(`errors ${result.errors.length}  warnings ${result.warnings.length}`);
+  lines.push(
+    `errors ${result.errors.length}  warnings ${result.warnings.length}  info ${result.info.length}`
+  );
   for (const issue of result.errors) lines.push(`  error ${issue.code}  ${issue.message}`);
   for (const issue of result.warnings) lines.push(`  warn  ${issue.code}  ${issue.message}`);
+  for (const issue of result.info) lines.push(`  info  ${issue.code}  ${issue.message}`);
 
   if (report) {
     let rewrapped = 0;

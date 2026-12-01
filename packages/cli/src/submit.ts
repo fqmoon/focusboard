@@ -8,6 +8,7 @@ import { toSVG } from '@focusboard/svg-render';
 export interface SubmitResult {
   errors: Issue[];
   warnings: Issue[];
+  info: Issue[];
   rendered: boolean;
   wrote: string[];
 }
@@ -32,10 +33,10 @@ export async function runSubmit(
   out: string,
   withPage: boolean
 ): Promise<SubmitResult> {
-  const { errors, warnings } = lint(input);
+  const { errors, warnings, info } = lint(input);
 
   if (errors.length > 0) {
-    return { errors, warnings, rendered: false, wrote: [] };
+    return { errors, warnings, info, rendered: false, wrote: [] };
   }
 
   const svg = toSVG(input as Board);
@@ -52,5 +53,5 @@ export async function runSubmit(
     wrote.push(htmlPath);
   }
 
-  return { errors, warnings, rendered: true, wrote };
+  return { errors, warnings, info, rendered: true, wrote };
 }

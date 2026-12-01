@@ -20,6 +20,7 @@ export interface HitAnswer {
 export interface CheckResult {
   errors: Issue[];
   warnings: Issue[];
+  info: Issue[];
   free: FreeAnswer[];
   hit: HitAnswer[];
   /** Only meaningful when `errors` is empty: a broken board has no shape to measure. */
@@ -27,16 +28,17 @@ export interface CheckResult {
 }
 
 export function runCheck(input: unknown, queries: readonly Query[] = []): CheckResult {
-  const { errors, warnings } = lint(input);
+  const { errors, warnings, info } = lint(input);
 
   if (errors.length > 0) {
-    return { errors, warnings, free: [], hit: [], report: null };
+    return { errors, warnings, info, free: [], hit: [], report: null };
   }
 
   const board = input as Board;
   return {
     errors,
     warnings,
+    info,
     free: queries
       .filter((query): query is Extract<Query, { kind: 'free' }> => query.kind === 'free')
       .map(query => ({

@@ -93,6 +93,35 @@ test('text_dense leaves labels, legend lines and overflow alone', () => {
   );
 });
 
+test('a page with no box inside another is reported as info, not as a warning', () => {
+  const flat = lint({
+    tier: 'small',
+    elements: [rect('a', 0, 0, 3, 2), rect('b', 5, 0, 3, 2)]
+  });
+  assert.deepEqual(
+    flat.info.map(note => note.code),
+    ['flat_board']
+  );
+  assert.equal(
+    flat.warnings.some(warning => warning.code === 'flat_board'),
+    false
+  );
+
+  const nested = lint({
+    tier: 'small',
+    elements: [rect('outer', 0, 0, 8, 6), rect('inner', 1, 1, 3, 2)]
+  });
+  assert.deepEqual(nested.info, []);
+});
+
+test('a single rect has nothing to nest yet', () => {
+  const result = lint({
+    tier: 'small',
+    elements: [rect('a', 0, 0, 3, 2)]
+  });
+  assert.deepEqual(result.info, []);
+});
+
 test('reports text scale misalignment', () => {
   const result = lint({
     tier: 'small',

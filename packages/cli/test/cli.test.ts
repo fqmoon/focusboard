@@ -63,6 +63,10 @@ test('check defaults to JSON', async () => {
   const result = JSON.parse(out);
   assert.deepEqual(result.errors, []);
   assert.equal(result.report.rects.length, 2);
+  assert.deepEqual(
+    result.info.map((note: { code: string }) => note.code),
+    ['flat_board']
+  );
 });
 
 test('check --text prints the human report', async () => {
@@ -71,7 +75,7 @@ test('check --text prints the human report', async () => {
   assert.equal(code, 0);
   assert.match(out, /a {2}6×2 {2}1\/2 行/);
   assert.match(out, /summary: 2 个框有字，共 2 行，最长 a 1 行/);
-  assert.match(out, /errors 0 {2}warnings 0/);
+  assert.match(out, /errors 0 {2}warnings 0 {2}info 1/);
 });
 
 test('check answers --free and --hit in argument order', async () => {

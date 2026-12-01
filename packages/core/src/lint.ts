@@ -19,12 +19,13 @@ function sortIssues(issues: Issue[]): Issue[] {
 
 export function lint(input: unknown): LintResult {
   const result = validateBoard(input);
-  if (!result.ok) return { errors: sortIssues(result.errors), warnings: [] };
+  if (!result.ok) return { errors: sortIssues(result.errors), warnings: [], info: [] };
 
   const board = result.board;
   const elements = board.elements;
   const errors: Issue[] = [];
   const warnings: Issue[] = [];
+  const info: Issue[] = [];
 
   const byId = new Map<string, Element>();
   for (const element of elements) {
@@ -136,8 +137,27 @@ export function lint(input: unknown): LintResult {
     }
   }
 
+  // Elements are a flat array; the picture does not have to be. When no rect
+  // encloses another, the page is a list: usually not enough information (the
+  // groups were never worked out), not a deliberate layout. Only a nudge, so it
+  // stays in `info` and never blocks a submit. A page with fewer than two rects
+  // has nothing to nest yet.
+  const nested = rects.some(outer =>
+    rects.some(inner => inner !== outer && contains(rectOf(outer), rectOf(inner)))
+  );
+  if (rects.length >= 2 && !nested) {
+    info.push(
+      issue(
+        'flat_board',
+        [],
+        `一页 ${rects.length} 个框全在同一层：没有容器包住子框，通常是信息不足或没做分组`
+      )
+    );
+  }
+
   return {
     errors: sortIssues(errors),
-    warnings: sortIssues(warnings)
+    warnings: sortIssues(warnings),
+    info: sortIssues(info)
   };
 }

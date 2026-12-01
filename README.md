@@ -86,7 +86,7 @@ focusboard submit [file] [--out dir] [--page] [--text]           # 提交，写 
 
 ```bash
 $ focusboard submit board.json --out out
-{ "errors": [], "warnings": [], "rendered": true, "wrote": [".../out/board.svg"] }
+{ "errors": [], "warnings": [], "info": [], "rendered": true, "wrote": [".../out/board.svg"] }
 ```
 
 `check --text` 打的是同一份数据的文字版：每框 `capacity N 列 × M 行`、每行占几列、有没有被自动折行、哪些汉字偏半格。
@@ -109,7 +109,7 @@ if (errors.length === 0) element.innerHTML = toSVG(board);
 
 ## 边界
 
-- **lint 只查七件事**：重复 id、悬空线、越界、框与框部分重叠、线穿过某个框、文字溢出、文字过多（有边框的框写到三行就报 `text_dense`）。**不查线与线交叉**，也不查「间距难不难看」—— 图和你想的不一样，是常态，`submit` 之后看一眼。
+- **lint 只查八件事**：重复 id、悬空线、越界、框与框部分重叠、线穿过某个框、文字溢出、文字过多（有边框的框写到三行就报 `text_dense`）、整页没有一层嵌套（`flat_board`）。前七件是 errors / warnings，`flat_board` 是 **info**：元素是平铺的，但图不该是平铺的 —— 只有一层通常说明信息不足或没做分组。**不查线与线交叉**，也不查「间距难不难看」—— 图和你想的不一样，是常态，`submit` 之后看一眼。
 - **没有自动布局、没有父子层级、没有无限画布。** 位置由生成方给，好不好看由人判断。框可以包住框，但那是几何：严格包含不报 `partial_overlap`，容器里的连线也不算穿过；没有 `parent`，数组顺序就是 z 序，容器要写在子框前面。
 - **不做**：npm 发布、常驻服务、watch、HTTP 端点、增量更新。
 - 版本 `0.2.3`，路线见 [`docs/roadmap.md`](docs/roadmap.md)。

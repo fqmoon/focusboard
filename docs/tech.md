@@ -48,7 +48,7 @@ SDK 只收一串元素，怎么送到页面由调用方决定：HTTP、SSE、文
 
 **core 独占校验。** 板、元素、查询、lint 的 schema 只有一份，在 core 里；`lint()` 以它为准。工具 schema 不是第二份定义，只是对同一份 schema 的投影（`$ref`）；宿主可以换工具名和传输，但不能复制字段规则。接入方式（HTTP、SSE、MCP、文件）是外部的事。
 
-校验分两级：**errors** 管形状和引用（类型、必填、枚举、整数、重复 id、悬空线），不成立就拒绝；**warnings** 管几何（越界、部分重叠、文字溢出、字格不整除），照画并报出来。两者都在 core，不允许宿主自己再写一套。
+校验分三级：**errors** 管形状和引用（类型、必填、枚举、整数、重复 id、悬空线），不成立就拒绝；**warnings** 管几何（越界、部分重叠、文字溢出、字格不整除），照画并报出来；**info** 管“画得对不对”的提示（目前只有 `flat_board`：整页没有一层嵌套），不拦也不改。三者都在 core，不允许宿主自己再写一套。
 
 **几何是唯一真相，core 不持有意义，语义责任 100% 在生成侧。** 别人拿到这份几何能一模一样地重放，但不知道为什么。
 
@@ -292,7 +292,7 @@ overlaps(a, b)        // 会不会压到
 contains(a, b)        // a 是否严格包住 b
 hit(x, y)             // 这一点落在谁身上
 free(region)          // 这块区域还剩几格
-lint(board)           // 先验形状，再报几何；返回 { errors, warnings }
+lint(board)           // 先验形状，再报几何；返回 { errors, warnings, info }
 measure(board)        // 每个框的文字占了几列、几行、哪里偏半格
 ```
 
@@ -311,7 +311,7 @@ measure(board)        // 每个框的文字占了几列、几行、哪里偏半�
 
 ### lint 的输出
 
-lint 分 errors 和 warnings。errors 是“这份输入不成立”，warnings 是“能画，但有问题”。
+lint 分 errors、warnings 和 info。errors 是“这份输入不成立”，warnings 是“能画，但有问题”，info 是“能画，但可能没讲清楚”。
 
 ```json
 {
@@ -322,6 +322,9 @@ lint 分 errors 和 warnings。errors 是“这份输入不成立”，warnings 
   "warnings": [
     { "code": "text_overflow", "ids": ["r1"], "message": "文字溢出（8 行 > 6 行）" },
     { "code": "partial_overlap", "ids": ["r2", "r3"], "message": "部分重叠" }
+  ],
+  "info": [
+    { "code": "flat_board", "ids": [], "message": "一页 6 个框全在同一层：没有容器包住子框，通常是信息不足或没做分组" }
   ]
 }
 ```
@@ -329,6 +332,8 @@ lint 分 errors 和 warnings。errors 是“这份输入不成立”，warnings 
 **errors**：`missing_field`、`invalid_type`、`unknown_type`、`invalid_enum`、`not_integer`、`out_of_range`、`unknown_field`、`duplicate_id`、`dangling_line`。
 
 **warnings**：`out_of_bounds`、`partial_overlap`、`line_crosses_rect`、`text_overflow`、`text_dense`、`text_scale_misaligned`。完全包含不算 overlap。
+
+**info**：`flat_board`。整页没有任何一个 rect 包住另一个 rect 时报，`ids` 为空（它说的是整块板）。元素是平铺的一维数组，但图不必是平铺的：一页只有一层，通常意味着信息还没挖到能分组，或者只是把清单抄成了框。它是 info 不是 warning —— 真正的流程图也可能只有一层，改不改由生成方判断；少于两个 rect 时不报。
 
 **`text_dense` 是有边框的框里写成了段落。** 折行之后超过两行（`>= 3`）就报：框是标签，三行以上通常代表这里本该有几个子框，或者解释该下沉到页尾图例。无边框的 rect 就是写句子用的，不查；溢出另算 `text_overflow`，两者不叠加。只数行数，不判单行长短 —— 一行的结论句再长也不报。它是 warning 不是 error：照画，改不改由生成方判断。
 
@@ -340,6 +345,7 @@ lint 分 errors 和 warnings。errors 是“这份输入不成立”，warnings 
 
 - errors 非空：输入不成立，调用方不应渲染。
 - warnings：照画；越界裁到页边，溢出裁切，部分重叠按数组顺序遮挡，字格不整除按 floor 取整。
+- info：照画、照交，退出码仍是 0；只影响生成方对下一版的决定。
 - `ids` 指到具体元素；`code` 是契约，`message` 只给人看。
 
 lint 不判断样式和布局：对齐、留白、字号合不合适、两个框该不该挨着，都不报。这些用 `bounds` / `overlaps` / `contains` / `hit` / `free` 自己查，再由 agent 决定。
@@ -356,7 +362,7 @@ lint 不判断样式和布局：对齐、留白、字号合不合适、两个框
 
 lint 是整个设计里唯一有 oracle 的地方，也是最容易被写坏的地方。
 
-**能查的不要写成约定。** 约定会静默失效 —— 模型没读到、读了没照做，都不报错，只画出一张难看的图。所以越界、部分重叠、悬空线、文字溢出全部进 lint，并按 errors / warnings 分级；包含关系不是 lint 规则 —— 渲染器不判断谁该在谁里面。skill 只留真正查不了的。
+**能查的不要写成约定。** 约定会静默失效 —— 模型没读到、读了没照做，都不报错，只画出一张难看的图。所以越界、部分重叠、悬空线、文字溢出全部进 lint，并按 errors / warnings / info 分级；包含关系不是 lint 规则 —— 渲染器不判断谁该在谁里面。skill 只留真正查不了的。
 
 ## 交互机制
 
